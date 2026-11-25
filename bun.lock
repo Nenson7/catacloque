@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "clockcode",
+      "dependencies": {
+        "@zumer/orbit": "^2.3.1",
+      },
       "devDependencies": {
         "@sveltejs/adapter-auto": "^8.0.1",
         "@sveltejs/kit": "^3.2.0",
@@ -87,6 +90,8 @@
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 
     "@types/estree": ["@types/estree@1.0.10", "", {}, "sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g=="],
+
+    "@zumer/orbit": ["@zumer/orbit@2.3.1", "", {}, "sha512-ms/wPcLPShYJP5Tsh66miE/LWSD/5aGES9cRHCDJJbznByLC89xeatTwiD2HlKBVH/d6GNHFUzfsMvNazlwCKg=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 

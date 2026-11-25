@@ -1,6 +1,10 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
+    import '@zumer/orbit/style';
+    import '@zumer/orbit';
+
+    import './global.css';
 
 	let { children }: LayoutProps = $props();
 </script>
