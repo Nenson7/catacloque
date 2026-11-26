@@ -1,5 +1,6 @@
 <script lang="ts">
     let hovered = $state(false);
+    let pinned = $state(false);
     const nums = [12, ...Array.from({ length: 11 }, (_, i) => i + 1)];
 </script>
 
@@ -12,6 +13,7 @@
                     <button class="capsule"
                     onmouseenter={() => hovered = true}
                     onmouseleave={() => hovered = false}
+                    onclick={() => pinned = !pinned}
                 >{n}</button>
             </div>
             <!-- <div class="satellite angle-90"> -->
@@ -25,7 +27,7 @@
     </div>
 </div>
 
-{#if hovered}
+{#if hovered || pinned}
     <div class="popover">
         <strong>Album {hovered}</strong>
         <p>Details for album {hovered} go here.</p>
@@ -78,7 +80,8 @@
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
   to   { opacity: 1; transform: none; }
-}popover {
+}
+.popover {
   position: fixed;
   top: 1.5rem;
   right: 1.5rem;
