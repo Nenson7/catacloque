@@ -1,104 +1,389 @@
 <script lang="ts">
-    let hovered = $state(false);
-    let pinned = $state(false);
-    const nums = [12, ...Array.from({ length: 11 }, (_, i) => i + 1)];
+    import { fly, fade } from 'svelte/transition';
+    import { cubicOut } from 'svelte/easing';
+    import { albums } from '#lib/albums.ts';
+
+    const nums = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    const STEP = 360 / nums.length;
+    const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+    const toRoman = (n: number) => ROMAN[n - 1];
+
+    const byId = new Map(albums.map((a) => [a.id, a]));
+
+    let selected = $state<number>(1);
+    let handAngle = $state((1 % 12) * STEP);
+
+    const album = $derived(byId.get(selected) ?? null);
+
+    function pickHour(n: number) {
+        selected = n;
+        const target = (n % 12) * STEP;
+        const currentMod = ((handAngle % 360) + 360) % 360;
+        let diff = target - currentMod;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        handAngle += diff;
+    }
 </script>
 
+<div class="clock">
+    <!-- tick marks -->
+    {#each nums as n, i}
+        <div class="tick" style="--a: {i * STEP}deg"></div>
+    {/each}
 
-<div class="bigbang">
-    <div class="gravity-spot">
-        <div class="orbit-10 edge">
-            {#each nums as n, i}
-            <div class="satellite" style="--i: {i}; --n: {nums.length}">
-                    <button class="capsule"
-                    onmouseenter={() => hovered = true}
-                    onmouseleave={() => hovered = false}
-                    onclick={() => pinned = !pinned}
-                >{n}</button>
-            </div>
-            <!-- <div class="satellite angle-90"> -->
-            <!--     <div class="capsule number"> -->
-            <!--         <strong>3</strong> -->
-            <!--     </div> -->
-            <!-- </div> -->
-            {/each}
-        </div>
-        
-    </div>
+    <!-- roman numerals -->
+    {#each nums as n, i}
+        <button
+            class="numeral"
+            class:selected={n === selected}
+            style="--a: {i * STEP}deg"
+            onclick={() => pickHour(n)}
+            aria-label={`Album ${n}`}
+        >
+            {toRoman(n)}
+        </button>
+    {/each}
+
+    <!-- hour hand -->
+    <div class="hand" style="transform: rotate({handAngle - 90}deg)"></div>
+
+    <!-- center pivot -->
+    <div class="pivot"></div>
 </div>
 
-{#if hovered || pinned}
-    <div class="popover">
-        <strong>Album {hovered}</strong>
-        <p>Details for album {hovered} go here.</p>
-    </div>
+{#if album}
+    {#key album.id}
+        <div
+            class="album-panel"
+            in:fly={{ x: 30, opacity: 0, duration: 300, easing: cubicOut }}
+            out:fade={{ duration: 180 }}
+        >
+            <header class="album-head">
+                <img class="album-cover" src={album.cover_url} alt={album.name} />
+                <div class="album-info">
+                    <h2 style="font-family: Diploma; font-size: 2.75rem;">{album.name}</h2>
+                    <p class="artist">{album.artist}</p>
+                    <p class="meta">
+                        {album.released_year}
+                        {#if album.top_tracks?.length}
+                            · {album.top_tracks.length} tracks
+                        {/if}
+                    </p>
+                    {#if album.spotify_url}
+                        <a class="listen" href={album.spotify_url} target="_blank" rel="noopener">
+                            Listen on Spotify →
+                        </a>
+                    {/if}
+                </div>
+            </header>
+
+            {#if album.top_tracks?.length}
+                <section class="tracks-section">
+                    <h3>Top tracks</h3>
+                    <ol class="tracks">
+                        {#each album.top_tracks as t, i}
+                            <li>
+                                <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+                                <span class="title">{t}</span>
+                                <span class="dur">—:—</span>
+                            </li>
+                        {/each}
+                    </ol>
+                </section>
+            {/if}
+
+            <footer class="player-slot">
+                <span class="player-hint">Player coming soon</span>
+            </footer>
+        </div>
+    {/key}
 {/if}
 
+<style>
 
-<style>    
-    .bigbang {
-        background: #181818;
-    }
+    .clock {
+        position: fixed;
+        left: 500px;
+        top: 50%;
+        translate: -50% -50%;
 
-    [class*="orbit-"] {
-        border: 1px dashed #453d41;
-    }
+        width: 420px;
+        height: 420px;
+        --r: 210px;
 
-    .edge {
-        border: 1px solid #ffdd33;
-        z-index: 1;
-    }
-    .satellite {
-        --offset: -330;
-    }
-    .capsule {
-        border: 1px solid #ffdd33;
-        height: 2.5rem;
-        width: 2.5rem;
-        background: #181818;
-        z-index: 999;
         border-radius: 50%;
+        border: 3px solid #ffdd33;
+        pointer-events: none; 
+    }
+
+    .clock::before {
+        content: '';
+        position: absolute;
+        inset: 16px;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 221, 51, 0.25);
+    }
+
+
+    .tick {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 2px;
+        height: 14px;
+        background: #ffdd33;
+        opacity: 0.55;
+        transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
+    }
+
+
+    .numeral {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 2.25rem;
+        height: 2.25rem;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        pointer-events: auto;
+
         color: #fff;
-        opacity: 1;
-    }
-    .popover {
-      position: fixed;
-      top: 1.5rem;
-      right: 1.5rem;
-      width: 280px;
-      padding: 1rem 1.25rem;
-      background: #181818;
-      border: 1px solid #ffdd33;
-      border-radius: 0.5rem;
-      color: #fff;
-      z-index: 1000;
+        font-family: 'Beckett', serif;
+        font-size: 1.35rem;
+        line-height: 1;
+        letter-spacing: 0.04em;
 
-      /* subtle entrance */
-      animation: pop-in 140ms ease-out;
+        transform:
+            rotate(var(--a))
+            translateY(calc(var(--r) * -0.82))
+            rotate(calc(var(--a) * -1));
+
+        transition: color 160ms ease, font-size 160ms ease;
     }
 
-@keyframes pop-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to   { opacity: 1; transform: none; }
-}
-.popover {
-  position: fixed;
-  top: 1.5rem;
-  right: 1.5rem;
-  width: 280px;
-  padding: 1rem 1.25rem;
-  background: #181818;
-  border: 1px solid #ffdd33;
-  border-radius: 0.5rem;
-  color: #fff;
-  z-index: 1000;
+    .numeral:hover { color: #ffdd33; }
 
-  /* subtle entrance */
-  animation: pop-in 140ms ease-out;
-}
+    .numeral.selected {
+        color: #ffdd33;
+        font-size: 1.6rem;
+    }
 
-@keyframes pop-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to   { opacity: 1; transform: none; }
-}
+
+    .hand {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: calc(var(--r) - 70px);
+        height: 3px;
+        margin-top: -1.5px;
+
+        background: #ffdd33;
+        border-radius: 999px;
+        transform-origin: 0 50%;
+
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 0 8px rgba(255, 221, 51, 0.4);
+    }
+
+
+    .pivot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 14px;
+        height: 14px;
+        margin: -7px 0 0 -7px;
+        border-radius: 50%;
+        background: #ffdd33;
+        box-shadow: 0 0 0 4px #181818, 0 0 10px rgba(255, 221, 51, 0.5);
+    }
+
+
+    .album-panel {
+        position: fixed;
+        right: 2.5rem;
+        top: 50%;
+        translate: 0 -50%;
+        width: min(780px, calc(100vw - 620px));
+        max-height: calc(100vh - 4rem);
+        display: flex;
+        flex-direction: column;
+        background: #181818;
+        border: 1px solid #ffdd33;
+        border-radius: 1rem;
+        color: #fff;
+        z-index: 1000;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .album-head {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 1.75rem;
+        padding: 2rem;
+        border-bottom: 1px solid #2a2a2a;
+        flex-shrink: 0;
+    }
+
+    .album-cover {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        display: block;
+        background: #222;
+    }
+
+    .album-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .album-info h2 {
+        color: #ffdd33;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+    }
+
+    .album-info .artist {
+        color: #fff;
+        font-size: 1.15rem;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    .album-info .meta {
+        color: #aaa;
+        font-size: 0.9rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .listen {
+        align-self: flex-start;
+        margin-top: auto;
+        color: #181818;
+        background: #ffdd33;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .listen:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.1);
+    }
+
+    .tracks-section {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 1.25rem 2rem;
+        overflow-y: auto;
+    }
+
+    .tracks-section h3 {
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #888;
+        margin-bottom: 0.6rem;
+    }
+
+    .tracks {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .tracks li {
+        display: grid;
+        grid-template-columns: 2.25rem 1fr auto;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.4rem;
+        font-size: 1rem;
+        color: #ddd;
+        transition: background 120ms ease, color 120ms ease;
+        cursor: pointer;
+    }
+
+    .tracks li:hover {
+        background: #232323;
+        color: #fff;
+    }
+
+    .tracks .idx {
+        color: #666;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.85rem;
+    }
+
+    .tracks .title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .tracks .dur {
+        color: #666;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.85rem;
+    }
+
+    .player-slot {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem 2rem;
+        border-top: 1px solid #2a2a2a;
+        background: #141414;
+    }
+
+    .player-hint {
+        color: #666;
+        font-size: 0.85rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 1200px) {
+        .album-panel {
+            width: calc(100vw - 480px);
+            right: 1.25rem;
+        }
+        .album-head {
+            grid-template-columns: 200px 1fr;
+            padding: 1.5rem;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .clock { display: none; }
+        .album-panel {
+            width: calc(100vw - 2rem);
+            right: 1rem;
+            max-height: calc(100vh - 2rem);
+        }
+    }
 </style>

@@ -4,6 +4,8 @@
     import '@zumer/orbit/style';
     import '@zumer/orbit';
 
+    import '@fontsource-variable/inter';
+
     import './global.css';
 
 	let { children }: LayoutProps = $props();
