@@ -12,9 +12,29 @@
     padding: 0;
 }
 
+:root {
+    /* surfaces — 60% */
+    --bg:       #0A0A0A;
+    --panel:    #151515;
+    --border:   #2E2E2E;
+
+    /* text — 30% */
+    --text:     #F4EFE3;
+    --muted:    #9A948A;
+
+    /* gold accent — 10% */
+    --gold:      #D4AF37;
+    --gold-soft: #E8C766;   /* hover */
+    --gold-deep: #A8831F;   /* pressed / thin lines */
+    --on-gold:   #0A0A0A;   /* text on gold */
+
+    /* one extra, worth it */
+    /* --radius: 14px; */
+}
+
 html {
     font-size: 20px;
-    background: #181818;
+    background: var(--bg);
     overflow: hidden;
 }
 

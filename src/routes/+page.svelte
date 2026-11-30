@@ -28,7 +28,7 @@
 
 <div class="clock">
     <!-- tick marks -->
-    {#each nums as n, i}
+    {#each nums, i}
         <div class="tick" style="--a: {i * STEP}deg"></div>
     {/each}
 
@@ -101,10 +101,9 @@
 {/if}
 
 <style>
-
     .clock {
         position: fixed;
-        left: 500px;
+        left: 350px;
         top: 50%;
         translate: -50% -50%;
 
@@ -113,7 +112,7 @@
         --r: 210px;
 
         border-radius: 50%;
-        border: 3px solid #ffdd33;
+        border: 3px solid var(--border);
         pointer-events: none; 
     }
 
@@ -122,9 +121,8 @@
         position: absolute;
         inset: 16px;
         border-radius: 50%;
-        border: 1px dashed rgba(255, 221, 51, 0.25);
+        border: 1px dashed var(--border);
     }
-
 
     .tick {
         position: absolute;
@@ -132,7 +130,7 @@
         margin: auto;
         width: 2px;
         height: 14px;
-        background: #ffdd33;
+        background: var(--gold-deep);
         opacity: 0.55;
         transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
     }
@@ -155,7 +153,7 @@
         cursor: pointer;
         pointer-events: auto;
 
-        color: #fff;
+        color: var(--text);
         font-family: 'Beckett', serif;
         font-size: 1.35rem;
         line-height: 1;
@@ -169,10 +167,10 @@
         transition: color 160ms ease, font-size 160ms ease;
     }
 
-    .numeral:hover { color: #ffdd33; }
+    .numeral:hover { color: var(--gold); }
 
     .numeral.selected {
-        color: #ffdd33;
+        color: var(--gold-soft);
         font-size: 1.6rem;
     }
 
@@ -185,12 +183,12 @@
         height: 3px;
         margin-top: -1.5px;
 
-        background: #ffdd33;
+        background: var(--gold-deep);
         border-radius: 999px;
         transform-origin: 0 50%;
 
         transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-        box-shadow: 0 0 8px rgba(255, 221, 51, 0.4);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 40%, transparent);
     }
 
 
@@ -202,8 +200,8 @@
         height: 14px;
         margin: -7px 0 0 -7px;
         border-radius: 50%;
-        background: #ffdd33;
-        box-shadow: 0 0 0 4px #181818, 0 0 10px rgba(255, 221, 51, 0.5);
+        background: var(--gold);
+        box-shadow: 0 0 0 4px #181818, 0 0 10px color-mix(in srgb, var(--gold) 40%, transparent);
     }
 
 
@@ -216,13 +214,13 @@
         max-height: calc(100vh - 4rem);
         display: flex;
         flex-direction: column;
-        background: #181818;
-        border: 1px solid #ffdd33;
-        border-radius: 1rem;
-        color: #fff;
+        background: var(--bg);
+        border: 1px solid var(--gold-deep);
+        border-radius: 0.5rem;
+        color: var(--text);
         z-index: 1000;
         overflow: hidden;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 12px 40px color-mix(in srgb, var(--gold-deep) 4%, transparent);
     }
 
     .album-head {
@@ -230,7 +228,7 @@
         grid-template-columns: 260px 1fr;
         gap: 1.75rem;
         padding: 2rem;
-        border-bottom: 1px solid #2a2a2a;
+        border-bottom: 1px solid var(--gold-deep);
         flex-shrink: 0;
     }
 
@@ -238,9 +236,9 @@
         width: 100%;
         aspect-ratio: 1;
         object-fit: cover;
-        border-radius: 0.5rem;
+        /* border-radius: 0.5rem; */
         display: block;
-        background: #222;
+        background: var(--bg);
     }
 
     .album-info {
@@ -251,20 +249,20 @@
     }
 
     .album-info h2 {
-        color: #ffdd33;
+        color: var(--gold-soft);
         line-height: 1.1;
         overflow-wrap: anywhere;
     }
 
     .album-info .artist {
-        color: #fff;
+        color: var(--text);
         font-size: 1.15rem;
         font-weight: 500;
         overflow-wrap: anywhere;
     }
 
     .album-info .meta {
-        color: #aaa;
+        color: var(--text);
         font-size: 0.9rem;
         letter-spacing: 0.06em;
         text-transform: uppercase;
